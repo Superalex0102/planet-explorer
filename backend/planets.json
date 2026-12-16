@@ -1,0 +1,66 @@
+[
+  {
+    "id": "mercury", "position": 1, "name": "Mercury", "category": "Rocky",
+    "tagline": "The swift little world",
+    "summary": "Closest to the Sun, Mercury is a small, rocky world covered in impact craters. With almost no atmosphere to hold heat, its surface swings between scorching days and freezing nights.",
+    "fact": "A full day and night on Mercury lasts about 176 Earth days, while its year lasts only 88.",
+    "diameter_km": 4879, "distance_mkm": 57.9, "orbital_period": "88 Earth days", "rotation_period": "58.6 Earth days",
+    "source_url": "https://science.nasa.gov/mercury/facts/"
+  },
+  {
+    "id": "venus", "position": 2, "name": "Venus", "category": "Rocky",
+    "tagline": "The cloud-covered furnace",
+    "summary": "Venus is wrapped in thick clouds of sulfuric acid. Its dense carbon dioxide atmosphere traps heat, making the surface hotter than Mercury's.",
+    "fact": "Venus spins backward compared with Earth, and one rotation takes longer than its year.",
+    "diameter_km": 12104, "distance_mkm": 108.2, "orbital_period": "225 Earth days", "rotation_period": "243 Earth days",
+    "source_url": "https://science.nasa.gov/venus/venus-facts/"
+  },
+  {
+    "id": "earth", "position": 3, "name": "Earth", "category": "Rocky",
+    "tagline": "Our blue home",
+    "summary": "Oceans cover most of Earth's surface. Its atmosphere, water and varied landscapes support the only life we have found so far.",
+    "fact": "Earth is the only planet in our solar system with liquid water on its surface.",
+    "diameter_km": 12756, "distance_mkm": 149.6, "orbital_period": "365.25 Earth days", "rotation_period": "23.9 hours",
+    "source_url": "https://science.nasa.gov/earth/facts/"
+  },
+  {
+    "id": "mars", "position": 4, "name": "Mars", "category": "Rocky",
+    "tagline": "The red planet",
+    "summary": "Rusty iron minerals give Mars its red color. Ancient riverbeds and polar ice tell the story of a world that once had much more water.",
+    "fact": "Mars is home to Olympus Mons, the largest volcano in our solar system.",
+    "diameter_km": 6792, "distance_mkm": 227.9, "orbital_period": "687 Earth days", "rotation_period": "24.6 hours",
+    "source_url": "https://science.nasa.gov/mars/facts/"
+  },
+  {
+    "id": "jupiter", "position": 5, "name": "Jupiter", "category": "Gas giant",
+    "tagline": "The giant with a storm",
+    "summary": "Jupiter is the largest planet in the solar system. Powerful winds shape its colorful cloud bands and long-lived storms.",
+    "fact": "The Great Red Spot is a storm that has been observed for more than 300 years.",
+    "diameter_km": 142984, "distance_mkm": 778.6, "orbital_period": "11.86 Earth years", "rotation_period": "9.9 hours",
+    "source_url": "https://science.nasa.gov/jupiter/jupiter-facts/"
+  },
+  {
+    "id": "saturn", "position": 6, "name": "Saturn", "category": "Gas giant",
+    "tagline": "The jewel of the solar system",
+    "summary": "Saturn is a gas giant surrounded by a spectacular system of rings. The rings contain countless pieces of ice and rock, ranging from tiny grains to large chunks.",
+    "fact": "Saturn's average density is lower than water. In a large enough ocean, it could float.",
+    "diameter_km": 120536, "distance_mkm": 1434, "orbital_period": "29.45 Earth years", "rotation_period": "10.7 hours",
+    "source_url": "https://science.nasa.gov/saturn/facts/"
+  },
+  {
+    "id": "uranus", "position": 7, "name": "Uranus", "category": "Ice giant",
+    "tagline": "The sideways ice giant",
+    "summary": "Methane in Uranus's atmosphere helps give the ice giant its pale blue color. Its unusual tilt makes its seasons especially dramatic.",
+    "fact": "Uranus rotates on its side, with its axis tilted about 98 degrees.",
+    "diameter_km": 51118, "distance_mkm": 2872.5, "orbital_period": "84 Earth years", "rotation_period": "17.2 hours",
+    "source_url": "https://science.nasa.gov/uranus/facts/"
+  },
+  {
+    "id": "neptune", "position": 8, "name": "Neptune", "category": "Ice giant",
+    "tagline": "The distant windy world",
+    "summary": "Neptune is the most distant planet from the Sun. Its cold atmosphere hosts bright clouds, dark storms and remarkably fast winds.",
+    "fact": "Winds on Neptune can exceed 2,000 kilometers per hour.",
+    "diameter_km": 49528, "distance_mkm": 4495.1, "orbital_period": "165 Earth years", "rotation_period": "16.1 hours",
+    "source_url": "https://science.nasa.gov/neptune/neptune-facts/"
+  }
+]

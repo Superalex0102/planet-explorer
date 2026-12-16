@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090e1b">
+  <meta name="description" content="Explore the eight planets of our solar system, discover fun facts, and save your favorite worlds.">
+  <title>Planet Explorer | Solar System Field Guide</title>
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#" aria-label="Planet Explorer home">
+        <svg class="brand-mark" viewBox="0 0 42 42" aria-hidden="true">
+          <circle cx="21" cy="21" r="11.5" fill="none" stroke="currentColor" stroke-width="2.1"/>
+          <ellipse cx="21" cy="21" rx="19" ry="7.5" transform="rotate(-32 21 21)" fill="none" stroke="currentColor" stroke-width="2.1"/>
+          <circle cx="32.5" cy="9.5" r="2.7" fill="currentColor"/>
+        </svg>
+        <span>Planet Explorer</span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a id="nav-system" class="nav-link active" href="#">Solar system</a>
+        <a id="nav-saved" class="nav-link" href="#saved">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h11v15l-5.5-3.7-5.5 3.7z"/></svg>
+          <span>Saved planets</span><span class="saved-count" id="saved-count">0</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> Solar system field guide</div>
+        <h1 id="hero-title">Explore the<br><span>solar system.</span></h1>
+        <p>Eight planets, countless curiosities. Discover the worlds of our solar system and save your favorites along the way.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#planets" id="explore-link">
+            Explore planets
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg>
+          </a>
+          <button class="button button-secondary" id="surprise-button" type="button" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3c4 0 6 10 10 10h3m-3-3 3 3-3 3M4 17h3c1.7 0 3-1.6 4.3-3.6M14 9.5c1-1.5 2-2.5 3-2.5h3m-3-3 3 3-3 3"/></svg>
+            Surprise me
+          </button>
+        </div>
+      </div>
+      <div class="hero-art">
+        <svg class="orbit-chart" viewBox="0 0 520 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <g fill="none" stroke="#719eb4" stroke-width="0.8" opacity=".23">
+            <ellipse cx="263" cy="184" rx="218" ry="111" transform="rotate(-18 263 184)"/>
+            <ellipse cx="263" cy="184" rx="245" ry="140" transform="rotate(-18 263 184)"/>
+            <ellipse cx="263" cy="184" rx="274" ry="169" transform="rotate(-18 263 184)"/>
+            <path d="M263 3v360M37 184h449" stroke-dasharray="3 7"/>
+          </g>
+          <g fill="#b9dbe3" opacity=".8">
+            <circle cx="62" cy="77" r="1.3"/><circle cx="111" cy="37" r="1"/><circle cx="181" cy="58" r="1.5"/>
+            <circle cx="322" cy="25" r="1.2"/><circle cx="408" cy="54" r="1.4"/><circle cx="469" cy="105" r="1"/>
+            <circle cx="489" cy="228" r="1.4"/><circle cx="430" cy="288" r="1.1"/><circle cx="106" cy="295" r="1.3"/>
+            <circle cx="42" cy="231" r="1"/><circle cx="170" cy="328" r="1.1"/><circle cx="353" cy="316" r="1"/>
+          </g>
+          <g stroke="#c8e4e6" stroke-width="1" opacity=".75">
+            <path d="M83 135h10m-5-5v10M407 93h10m-5-5v10M366 270h8m-4-4v8"/>
+          </g>
+        </svg>
+        <img class="hero-planet" src="/assets/saturn.webp" alt="Illustration of Saturn and its rings" width="760" height="760">
+        <button class="featured-label" type="button" data-open="saturn">
+          <span class="featured-icon" aria-hidden="true">✦</span>
+          <span><small>Featured planet</small><strong>Saturn</strong></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <section class="catalog" id="planets" aria-labelledby="catalog-title">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker"><span></span> Planet catalog</div>
+          <h2 id="catalog-title">Explore the planets</h2>
+          <p id="catalog-description">The eight worlds of our solar system, from the Sun outward.</p>
+        </div>
+        <div class="catalog-total" id="catalog-total"><strong>08</strong><span> planets</span></div>
+      </div>
+      <div class="catalog-tools">
+        <div class="filters" role="group" aria-label="Filter planets by type">
+          <button type="button" class="filter active" data-filter="All" aria-pressed="true">All planets</button>
+          <button type="button" class="filter" data-filter="Rocky" aria-pressed="false">Rocky</button>
+          <button type="button" class="filter" data-filter="Gas giant" aria-pressed="false">Gas giants</button>
+          <button type="button" class="filter" data-filter="Ice giant" aria-pressed="false">Ice giants</button>
+        </div>
+        <label class="search-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <span class="sr-only">Search planets</span>
+          <input id="search" type="search" placeholder="Search planets" autocomplete="off">
+        </label>
+      </div>
+      <div class="planet-grid" id="planet-grid" aria-live="polite">
+        <p class="grid-message">Loading planets…</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div><span class="footer-mark">◉</span> Planet Explorer <span class="footer-divider">/</span> Solar system field guide</div>
+    <a href="https://science.nasa.gov/solar-system/planets/" target="_blank" rel="noopener noreferrer">Planet data from NASA <span aria-hidden="true">↗</span></a>
+  </footer>
+
+  <dialog id="planet-dialog" class="planet-dialog" aria-labelledby="dialog-title">
+    <div id="dialog-content"></div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

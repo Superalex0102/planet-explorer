@@ -1,0 +1,97 @@
+version: "3.8"
+
+services:
+  frontend:
+    image: ${PLANET_FRONTEND_IMAGE:-localhost:5000/planet-explorer-frontend:1.0.1}
+    ports:
+      - target: 80
+        published: 8080
+        protocol: tcp
+        mode: ingress
+    networks:
+      - edge
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+      update_config:
+        order: start-first
+        failure_action: rollback
+
+  backend:
+    image: ${PLANET_BACKEND_IMAGE:-localhost:5000/planet-explorer-backend:1.0.1}
+    environment:
+      DB_HOST: db
+      DB_NAME: planet_explorer
+      DB_USER: planet_explorer
+      DB_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - source: db_password
+        target: db_password
+    networks:
+      - edge
+      - data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: any
+        delay: 5s
+      update_config:
+        parallelism: 1
+        order: start-first
+        failure_action: rollback
+
+  db:
+    image: postgres:17.5-alpine
+    environment:
+      POSTGRES_DB: planet_explorer
+      POSTGRES_USER: planet_explorer
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - source: db_password
+        target: db_password
+    volumes:
+      - planet_data:/var/lib/postgresql/data
+    networks:
+      - data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U planet_explorer -d planet_explorer"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.labels.planet_data == true
+      restart_policy:
+        condition: any
+        delay: 5s
+
+networks:
+  edge:
+    driver: overlay
+  data:
+    driver: overlay
+    internal: true
+
+volumes:
+  planet_data:
+
+secrets:
+  db_password:
+    external: true
+    name: planet_db_password

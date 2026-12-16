@@ -1,0 +1,9 @@
+* text=auto
+*.pdf binary
+*.webp binary
+*.png binary
+*.js text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.conf text eol=lf
+Dockerfile text eol=lf
