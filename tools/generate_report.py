@@ -1,9 +1,7 @@
 """Generate the assignment report from the recorded deployment evidence."""
 
-import argparse
 from datetime import date
 from pathlib import Path
-from urllib.parse import urlparse
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.utils import simpleSplit
@@ -96,7 +94,7 @@ def page_one(c):
     c.showPage()
 
 
-def page_two(c, public_url):
+def page_two(c):
     header(c, 2)
     text(c, 42, 72, "Deployment and checks", 27, "Helvetica-Bold")
     paragraph(c, 42, 117, "The images were built and pushed to a local registry. The stack was deployed on Docker Desktop with one Swarm manager.", 510, 12, 18)
@@ -111,7 +109,7 @@ def page_two(c, public_url):
         ("Scaling", "Increased the backend from 2 to 3 replicas. Swarm reported 3/3, then the service was restored to 2."),
         ("Recovery", "Stopped an API task. Swarm created a replacement for the same service slot."),
         ("Persistence", "Saved Saturn, stopped the database task and read saved: true after its replacement started."),
-        ("Public URL", "The Cloudflare URL returned HTTP 200 from the host. Its API returned eight planets.")
+        ("Tunnel test", "The site returned HTTP 200 from the host. Its API returned eight planets.")
     ]
     top = 348
     for label, description in checks:
@@ -122,25 +120,16 @@ def page_two(c, public_url):
         top += 61
     box(c, 42, 667, 511, 90, PALE, LINE)
     text(c, 55, 679, "Demonstration limits", 12, "Helvetica-Bold", TEAL)
-    paragraph(c, 55, 702, "This was a single-node task recovery test. A separate mobile network was not tested. The Quick Tunnel URL is temporary and changes on restart.", 482, 10.5, 15)
-    text(c, 42, 776, "Recorded URL", 10, "Helvetica-Bold")
-    text(c, 130, 776, public_url, 9, "Helvetica", TEAL)
-    c.linkURL(public_url, (130, H-789, W-42, H-774), relative=0)
+    paragraph(c, 55, 702, "This was a single-node task recovery test. A separate mobile network was not tested.", 482, 10.5, 15)
     c.showPage()
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--public-url", required=True, help="Current verified HTTPS tunnel URL")
-    args = parser.parse_args()
-    parsed = urlparse(args.public_url)
-    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.query or parsed.fragment:
-        parser.error("--public-url must be a plain HTTPS URL")
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     document = canvas.Canvas(str(OUTPUT), pagesize=A4)
     document.setTitle("Planet Explorer - Docker Swarm Project Report")
     document.setAuthor("Planet Explorer")
     page_one(document)
-    page_two(document, args.public_url)
+    page_two(document)
     document.save()
     print(OUTPUT)
