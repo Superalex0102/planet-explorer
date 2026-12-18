@@ -75,16 +75,18 @@ Record commands, screenshots, or outputs for each required check. Distinguish te
 
 ## Completion checklist
 
-- [ ] User can create and retrieve application data.
-- [ ] Three distinct cooperating application services run, with at least three application containers total.
-- [ ] Project-owned Dockerfile and application image use pinned versions.
-- [ ] Swarm stack file has three or more services, overlay networking, persistent database storage, health checks, restart policy, and only the required web port published.
-- [ ] Services communicate by service name; at least one stateless service has two or more replicas.
-- [ ] Stack has been deployed with Docker Swarm and service/task state has been inspected.
+- [x] User can create and retrieve application data.
+- [x] Three distinct cooperating application services run, with at least three application containers total.
+- [x] Project-owned Dockerfile and application image use pinned versions.
+- [x] Swarm stack file has three or more services, overlay networking, persistent database storage, health checks, restart policy, and only the required web port published.
+- [x] Services communicate by service name; at least one stateless service has two or more replicas.
+- [x] Stack has been deployed with Docker Swarm and service/task state has been inspected.
 - [ ] Public HTTP(S) access has been tested from outside the host network and the current URL is documented.
-- [ ] Functional write/read, scaling, stateless task replacement, and same-node database persistence have evidence.
-- [ ] README and short PDF report are complete and consistent with observed results.
-- [ ] No passwords, tokens, or personal data are committed; the live demo can be explained and run.
+- [x] Functional write/read, scaling, stateless task replacement, and same-node database persistence have evidence.
+- [x] README and short PDF report are complete and consistent with observed results.
+- [x] No passwords, tokens, or personal data are committed; the live demo can be explained and run.
+
+Evidence and the remaining external network check are recorded in `docs/deployment-evidence.md`.
 
 ## Reporting standard
 

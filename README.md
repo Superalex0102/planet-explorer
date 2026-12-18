@@ -2,6 +2,8 @@
 
 A solar system field guide built for the Docker Swarm cloud computing assignment. Browse all eight planets, filter and search the catalog, open a planet's details, and save favorite worlds. Saved planets are shared by all visitors and persist in PostgreSQL.
 
+Repository [Planet Explorer on GitHub](https://github.com/Superalex0102/planet-explorer).
+
 ## Architecture
 
 ```text
@@ -24,7 +26,7 @@ Planet facts are based on [NASA's planet guide](https://science.nasa.gov/solar-s
 
 These commands use PowerShell and Docker Desktop with Linux containers. Run them from the repository root. The local registry is bound to the host's loopback interface and is intended for a single-node demonstration.
 
-### 1. Prepare Swarm and the database secret
+### 1. Prepare Swarm and the database configuration
 
 Check the current state first with `docker info`. If Swarm is inactive, initialize it.
 
@@ -32,10 +34,17 @@ Check the current state first with `docker info`. If Swarm is inactive, initiali
 docker swarm init
 $planetNodeId = docker info --format '{{.Swarm.NodeID}}'
 docker node update --label-add planet_data=true $planetNodeId
-[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32)) | docker secret create planet_db_password -
 ```
 
-Create the secret only once. If reusing an existing database volume, keep its original database password and matching secret. The password is generated locally and is never committed.
+If `.env` does not exist, copy the example and edit the password to a strong random value.
+
+```powershell
+Copy-Item .env.example .env
+```
+
+The file contains `DB_NAME`, `DB_USER` and `DB_PASSWORD`. Use plain, unquoted, single-line values. The local `.env` is ignored by Git. Keep it private.
+
+If reusing an existing database volume, keep its original database name, user and password. Changing these values in `.env` does not update an initialized PostgreSQL database.
 
 ### 2. Build and push the images
 
@@ -44,9 +53,9 @@ Start the registry once. If the project registry container already exists, start
 ```powershell
 docker run -d --name planet-explorer-registry --restart unless-stopped -p 127.0.0.1:5000:5000 -v planet-explorer-registry-data:/var/lib/registry registry:2.8.3
 docker build -t localhost:5000/planet-explorer-frontend:1.0.1 ./frontend
-docker build -t localhost:5000/planet-explorer-backend:1.0.1 ./backend
+docker build -t localhost:5000/planet-explorer-backend:1.0.2 ./backend
 docker push localhost:5000/planet-explorer-frontend:1.0.1
-docker push localhost:5000/planet-explorer-backend:1.0.1
+docker push localhost:5000/planet-explorer-backend:1.0.2
 ```
 
 For multiple nodes, push both images to a registry reachable from every node, then set `PLANET_FRONTEND_IMAGE` and `PLANET_BACKEND_IMAGE` to their full versioned image names before deployment. Label exactly the node that owns the database volume. Private registries may require `docker login` and `docker stack deploy --with-registry-auth`.
@@ -54,12 +63,16 @@ For multiple nodes, push both images to a registry reachable from every node, th
 ### 3. Deploy
 
 ```powershell
-docker stack deploy -c stack.yml planet-explorer
+.\tools\deploy.ps1
 docker stack services planet-explorer
 docker stack ps planet-explorer
 ```
 
-Open [http://localhost:8080](http://localhost:8080). Allow the database and API tasks time to initialize. `docker stack deploy` uses the image references in `stack.yml`; it does not build the Dockerfiles.
+The deployment script reads `.env`, creates the `planet_db_password` Docker secret if needed, and runs `docker stack deploy -c stack.yml planet-explorer` with the database settings loaded. Docker stack deployment does not automatically read `.env`. The password is supplied to the containers through the Docker secret.
+
+The script reuses an existing secret and checks it against a running local backend when available. To rotate a password, update the PostgreSQL role and replace the Swarm secret deliberately before deploying. Swarm secrets cannot be edited in place.
+
+Open [http://localhost:8080](http://localhost:8080). Allow the database and API tasks time to initialize. Stack deployment uses the image references in `stack.yml`; it does not build the Dockerfiles.
 
 ### 4. Open a temporary public URL
 
@@ -72,7 +85,7 @@ docker logs planet-explorer-tunnel
 
 The logs show a temporary `trycloudflare.com` URL. Open it in a browser and check it from another network if possible. The URL changes when the tunnel restarts. Stop the tunnel after the demonstration with `docker stop planet-explorer-tunnel`. To start it again, use `docker start planet-explorer-tunnel` and read the new URL from the logs. Quick Tunnels are intended for development and have no uptime guarantee.
 
-The tunnel used for the recorded demonstration was [https://displays-skilled-var-nsw.trycloudflare.com](https://displays-skilled-var-nsw.trycloudflare.com). It is temporary and may no longer be active. Read the current URL from the tunnel logs before presenting.
+The current tunnel URL checked from the host on 18 December 2026 was [https://disclosure-orchestra-tolerance-nova.trycloudflare.com](https://disclosure-orchestra-tolerance-nova.trycloudflare.com). Read the tunnel logs for the current address after a restart. External-network verification is still required.
 
 ## Verify the assignment
 
@@ -90,4 +103,4 @@ The recorded results are in [deployment evidence](docs/deployment-evidence.md) a
 - Bookmarks are shared and the public demo has no login. Use test data and stop the tunnel when it is no longer needed.
 - A local volume does not move with the database task. Back up the volume before changing its node placement.
 - `docker stack rm planet-explorer` removes the stack services and networks. Named volumes, the registry container and the external secret remain until explicitly removed.
-- The Git repository is local until a remote is configured. Add your chosen Git hosting remote and grant the instructor access if it is private.
+- Grant the instructor access to the GitHub repository if it is private.

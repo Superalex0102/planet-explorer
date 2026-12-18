@@ -25,11 +25,11 @@ services:
         failure_action: rollback
 
   backend:
-    image: ${PLANET_BACKEND_IMAGE:-localhost:5000/planet-explorer-backend:1.0.1}
+    image: ${PLANET_BACKEND_IMAGE:-localhost:5000/planet-explorer-backend:1.0.2}
     environment:
       DB_HOST: db
-      DB_NAME: planet_explorer
-      DB_USER: planet_explorer
+      DB_NAME: "${DB_NAME:?Set DB_NAME in .env}"
+      DB_USER: "${DB_USER:?Set DB_USER in .env}"
       DB_PASSWORD_FILE: /run/secrets/db_password
     secrets:
       - source: db_password
@@ -56,8 +56,8 @@ services:
   db:
     image: postgres:17.5-alpine
     environment:
-      POSTGRES_DB: planet_explorer
-      POSTGRES_USER: planet_explorer
+      POSTGRES_DB: "${DB_NAME:?Set DB_NAME in .env}"
+      POSTGRES_USER: "${DB_USER:?Set DB_USER in .env}"
       POSTGRES_PASSWORD_FILE: /run/secrets/db_password
     secrets:
       - source: db_password
@@ -67,7 +67,7 @@ services:
     networks:
       - data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U planet_explorer -d planet_explorer"]
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 10s
       timeout: 5s
       retries: 5

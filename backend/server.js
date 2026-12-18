@@ -9,12 +9,15 @@ const password = process.env.DB_PASSWORD_FILE
   : process.env.DB_PASSWORD;
 
 if (!password) throw new Error('Set DB_PASSWORD_FILE or DB_PASSWORD.');
+if (!process.env.DB_NAME || !process.env.DB_USER) {
+  throw new Error('Set DB_NAME and DB_USER.');
+}
 
 const pool = new Pool({
   host: process.env.DB_HOST || 'db',
   port: Number(process.env.DB_PORT || 5432),
-  database: process.env.DB_NAME || 'planet_explorer',
-  user: process.env.DB_USER || 'planet_explorer',
+  database: process.env.DB_NAME,
+  user: process.env.DB_USER,
   password,
   max: 10,
   connectionTimeoutMillis: 5000,
