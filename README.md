@@ -79,13 +79,15 @@ Open [http://localhost:8080](http://localhost:8080). Allow the database and API 
 For the demonstration, start a Cloudflare Quick Tunnel after the local site is working.
 
 ```powershell
-docker run -d --name planet-explorer-tunnel cloudflare/cloudflared:2026.12.0 tunnel --no-autoupdate --url http://host.docker.internal:8080
-docker logs planet-explorer-tunnel
+docker run -d --name planet-explorer-tunnel --add-host host.docker.internal:host-gateway cloudflare/cloudflared:2026.12.0 tunnel --no-autoupdate --url http://host.docker.internal:8080
+docker logs planet-explorer-tunnel 2>&1 | grep -Eo "https://[a-z0-9-]+.trycloudflare.com" | tail -1
 ```
 
 The logs show a temporary `trycloudflare.com` URL. Open it in a browser and check it from another network if possible. The URL changes when the tunnel restarts. Stop the tunnel after the demonstration with `docker stop planet-explorer-tunnel`. To start it again, use `docker start planet-explorer-tunnel` and read the new URL from the logs. Quick Tunnels are intended for development and have no uptime guarantee.
 
-The tunnel URL checked from the host on 18 December 2026 was [https://avoiding-subsidiary-radios-prototype.trycloudflare.com](https://avoiding-subsidiary-radios-prototype.trycloudflare.com). Read the tunnel logs for the current address after a restart. External-network verification is still required.
+When Cloudflare DNS failed, the demo used localhost.run. The host received HTTP 200 and eight planets. A separate-network check is still required. The free hostname can rotate and requests may be slow.
+
+To start a new fallback tunnel, run `ssh -T -o ServerAliveInterval=30 -R 80:127.0.0.1:8080 nokey@localhost.run`. Keep the session open, use the HTTPS address it prints and press Ctrl+C to stop it after the demo.
 
 ## Verify the assignment
 
@@ -97,10 +99,10 @@ The tunnel URL checked from the host on 18 December 2026 was [https://avoiding-s
 
 The recorded results are in [deployment evidence](docs/deployment-evidence.md) and the [short PDF report](output/pdf/planet-explorer-report.pdf).
 
-If the tunnel URL changes, refresh the report after verifying the new link. This requires Python and `reportlab`.
+To regenerate the report, install Python and `reportlab`, then run the following command.
 
 ```powershell
-python tools/generate_report.py --public-url "https://your-tunnel.trycloudflare.com"
+python tools/generate_report.py
 ```
 
 ## Limitations and cleanup

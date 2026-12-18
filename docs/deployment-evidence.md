@@ -45,12 +45,12 @@ The task history entries above are summarized from `docker service ps` outputs. 
 
 ## Public demonstration
 
-The original demonstration URL was [https://displays-skilled-var-nsw.trycloudflare.com](https://displays-skilled-var-nsw.trycloudflare.com). It stopped resolving after the tunnel restarted.
-
-On 18 December 2026, the latest URL in `docker logs planet-explorer-tunnel` was [https://disclosure-orchestra-tolerance-nova.trycloudflare.com](https://disclosure-orchestra-tolerance-nova.trycloudflare.com). From the host, the page returned HTTP 200 and `/api/planets` returned a JSON array. A separate-network check remains outstanding. The URL is temporary. Stop the tunnel when the demonstration is finished.
-
-After restarting the tunnel for the presentation on 18 December 2026, [https://avoiding-subsidiary-radios-prototype.trycloudflare.com](https://avoiding-subsidiary-radios-prototype.trycloudflare.com) returned HTTP 200 and eight planets from the host. DNS took about a minute to resolve. A separate-network check remains outstanding.
+On 18 December 2026, the original tunnel address stopped resolving after a restart. From the host, the replacement tunnel returned HTTP 200 and `/api/planets` returned a JSON array. After another restart, DNS took about a minute to resolve. The host then received HTTP 200 and eight planets.
 
 ## Database configuration update
 
 The local `.env` was populated from the existing Swarm secret without displaying the password. The deployment script verified that the values matched, and the updated stack was deployed with backend image `1.0.2`. Swarm reported 2/2 backend, 1/1 database and 1/1 frontend replicas. A temporary bookmark was saved, read back and removed through the local API. The password remains a Docker secret in the running containers.
+
+Later on 18 December 2026, the Quick Tunnel returned HTTP 530. The new Quick Tunnel hostnames failed DNS resolution. Docker also failed to resolve host.docker.internal from a bridge container. Adding --add-host host.docker.internal:host-gateway allowed that container to read /healthz successfully.
+
+The fallback SSH tunnel forwarded to 127.0.0.1 port 8080. From the host, the site returned HTTP 200 with the Planet Explorer title and /api/planets returned eight records. A separate-network test remains outstanding.
