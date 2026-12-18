@@ -24,16 +24,23 @@ Planet facts are based on [NASA's planet guide](https://science.nasa.gov/solar-s
 
 ## Run locally with Docker Swarm
 
-These commands use PowerShell and Docker Desktop with Linux containers. Run them from the repository root. The local registry is bound to the host's loopback interface and is intended for a single-node demonstration.
+Use PowerShell or Bash 4.3+ with Docker running Linux containers. Run them from the repository root. The local registry is bound to the host's loopback interface and is intended for a single-node demonstration.
 
 ### 1. Prepare Swarm and the database configuration
 
-Check the current state first with `docker info`. If Swarm is inactive, initialize it.
+Check the current state first with `docker info`. Run `docker swarm init` only if Swarm is inactive. Then label the database node.
+
+In PowerShell, run
 
 ```powershell
-docker swarm init
 $planetNodeId = docker info --format '{{.Swarm.NodeID}}'
 docker node update --label-add planet_data=true $planetNodeId
+```
+
+In Bash, run
+
+```bash
+docker node update --label-add planet_data=true "$(docker info --format '{{.Swarm.NodeID}}')"
 ```
 
 If `.env` does not exist, copy the example and edit the password to a strong random value.
@@ -42,7 +49,7 @@ If `.env` does not exist, copy the example and edit the password to a strong ran
 Copy-Item .env.example .env
 ```
 
-The file contains `DB_NAME`, `DB_USER` and `DB_PASSWORD`. Use plain, unquoted, single-line values. The local `.env` is ignored by Git. Keep it private.
+In Bash, use `cp -n .env.example .env`. The file contains `DB_NAME`, `DB_USER` and `DB_PASSWORD`. Use plain, unquoted, single-line values. The local `.env` is ignored by Git. Keep it private.
 
 If reusing an existing database volume, keep its original database name, user and password. Changing these values in `.env` does not update an initialized PostgreSQL database.
 
@@ -61,6 +68,16 @@ docker push localhost:5000/planet-explorer-backend:1.0.2
 For multiple nodes, push both images to a registry reachable from every node, then set `PLANET_FRONTEND_IMAGE` and `PLANET_BACKEND_IMAGE` to their full versioned image names before deployment. Label exactly the node that owns the database volume. Private registries may require `docker login` and `docker stack deploy --with-registry-auth`.
 
 ### 3. Deploy
+
+In Bash, run
+
+```bash
+./tools/deploy.sh
+docker stack services planet-explorer
+docker stack ps planet-explorer
+```
+
+In PowerShell, run
 
 ```powershell
 .\tools\deploy.ps1
@@ -93,7 +110,7 @@ To start a new fallback tunnel, run `ssh -T -o ServerAliveInterval=30 -R 80:127.
 
 1. In the website, save a planet and open **Saved planets** to confirm the write and read.
 2. Scale the API with `docker service scale planet-explorer_backend=3`. Inspect `docker stack services planet-explorer` and `docker service ps planet-explorer_backend`. Restore the stack setting with `docker service scale planet-explorer_backend=2`.
-3. Identify an API container with `docker ps --filter label=com.docker.swarm.service.name=planet-explorer_backend`. Stop that specific container with `docker stop <container-id>`, then inspect `docker service ps planet-explorer_backend` for the replacement.
+3. Identify an API container with `docker ps --filter label=com.docker.swarm.service.name=planet-explorer_backend`. Stop that specific container with `docker stop <container-id>`, then inspect `docker service ps planet-explorer_backend` for the replacement. On a single node, `./tools/check-recovery.sh` automates this step in Bash. It stops one API container and waits up to 45 seconds for a replacement. It uses the active Docker context unless you pass a context name as the first argument.
 4. Save a test planet, identify the database container with `docker ps --filter label=com.docker.swarm.service.name=planet-explorer_db`, and stop that container with `docker stop <container-id>`. After the replacement is running, reopen **Saved planets** and confirm the bookmark remains. Remove the test bookmark afterward.
 5. Open the public tunnel URL in a browser on another network, such as mobile data.
 
