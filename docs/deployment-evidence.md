@@ -49,6 +49,8 @@ The original demonstration URL was [https://displays-skilled-var-nsw.trycloudfla
 
 On 18 December 2026, the latest URL in `docker logs planet-explorer-tunnel` was [https://disclosure-orchestra-tolerance-nova.trycloudflare.com](https://disclosure-orchestra-tolerance-nova.trycloudflare.com). From the host, the page returned HTTP 200 and `/api/planets` returned a JSON array. A separate-network check remains outstanding. The URL is temporary. Stop the tunnel when the demonstration is finished.
 
+After restarting the tunnel for the presentation on 18 December 2026, [https://avoiding-subsidiary-radios-prototype.trycloudflare.com](https://avoiding-subsidiary-radios-prototype.trycloudflare.com) returned HTTP 200 and eight planets from the host. DNS took about a minute to resolve. A separate-network check remains outstanding.
+
 ## Database configuration update
 
 The local `.env` was populated from the existing Swarm secret without displaying the password. The deployment script verified that the values matched, and the updated stack was deployed with backend image `1.0.2`. Swarm reported 2/2 backend, 1/1 database and 1/1 frontend replicas. A temporary bookmark was saved, read back and removed through the local API. The password remains a Docker secret in the running containers.

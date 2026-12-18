@@ -1,6 +1,9 @@
 """Generate the assignment report from the recorded deployment evidence."""
 
+import argparse
+from datetime import date
 from pathlib import Path
+from urllib.parse import urlparse
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.utils import simpleSplit
@@ -45,7 +48,7 @@ def header(c, page):
     text(c, 365, 16, "CLOUD COMPUTING PROJECT", 9, "Helvetica", colors.HexColor("#a8e7db"))
     c.setStrokeColor(LINE)
     c.line(42, 40, W - 42, 40)
-    text(c, 42, H - 30, "Docker Swarm  |  16 December 2026", 9, "Helvetica", MUTED)
+    text(c, 42, H - 30, f"Docker Swarm  |  {date.today():%d %B %Y}", 9, "Helvetica", MUTED)
     text(c, W - 67, H - 30, f"{page} / 2", 9, "Helvetica", MUTED)
 
 
@@ -93,13 +96,13 @@ def page_one(c):
     c.showPage()
 
 
-def page_two(c):
+def page_two(c, public_url):
     header(c, 2)
     text(c, 42, 72, "Deployment and checks", 27, "Helvetica-Bold")
     paragraph(c, 42, 117, "The images were built and pushed to a local registry. The stack was deployed on Docker Desktop with one Swarm manager.", 510, 12, 18)
     text(c, 42, 179, "Observed service state", 17, "Helvetica-Bold")
     box(c, 42, 210, 511, 84, INK)
-    for i, line in enumerate(["docker stack services planet-explorer", "backend    2/2   localhost:5000/planet-explorer-backend:1.0.1",
+    for i, line in enumerate(["docker stack services planet-explorer", "backend    2/2   localhost:5000/planet-explorer-backend:1.0.2",
                               "db         1/1   postgres:17.5-alpine", "frontend   1/1   port 8080 -> 80"]):
         text(c, 55, 221 + i * 16, line, 9.5, "Courier", WHITE)
     text(c, 42, 318, "Verification results", 17, "Helvetica-Bold")
@@ -121,18 +124,23 @@ def page_two(c):
     text(c, 55, 679, "Demonstration limits", 12, "Helvetica-Bold", TEAL)
     paragraph(c, 55, 702, "This was a single-node task recovery test. A separate mobile network was not tested. The Quick Tunnel URL is temporary and changes on restart.", 482, 10.5, 15)
     text(c, 42, 776, "Recorded URL", 10, "Helvetica-Bold")
-    url = "https://displays-skilled-var-nsw.trycloudflare.com"
-    text(c, 130, 776, url, 9, "Helvetica", TEAL)
-    c.linkURL(url, (130, H-789, 420, H-774), relative=0)
+    text(c, 130, 776, public_url, 9, "Helvetica", TEAL)
+    c.linkURL(public_url, (130, H-789, W-42, H-774), relative=0)
     c.showPage()
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--public-url", required=True, help="Current verified HTTPS tunnel URL")
+    args = parser.parse_args()
+    parsed = urlparse(args.public_url)
+    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.query or parsed.fragment:
+        parser.error("--public-url must be a plain HTTPS URL")
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     document = canvas.Canvas(str(OUTPUT), pagesize=A4)
     document.setTitle("Planet Explorer - Docker Swarm Project Report")
     document.setAuthor("Planet Explorer")
     page_one(document)
-    page_two(document)
+    page_two(document, args.public_url)
     document.save()
     print(OUTPUT)

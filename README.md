@@ -85,7 +85,7 @@ docker logs planet-explorer-tunnel
 
 The logs show a temporary `trycloudflare.com` URL. Open it in a browser and check it from another network if possible. The URL changes when the tunnel restarts. Stop the tunnel after the demonstration with `docker stop planet-explorer-tunnel`. To start it again, use `docker start planet-explorer-tunnel` and read the new URL from the logs. Quick Tunnels are intended for development and have no uptime guarantee.
 
-The current tunnel URL checked from the host on 18 December 2026 was [https://disclosure-orchestra-tolerance-nova.trycloudflare.com](https://disclosure-orchestra-tolerance-nova.trycloudflare.com). Read the tunnel logs for the current address after a restart. External-network verification is still required.
+The tunnel URL checked from the host on 18 December 2026 was [https://avoiding-subsidiary-radios-prototype.trycloudflare.com](https://avoiding-subsidiary-radios-prototype.trycloudflare.com). Read the tunnel logs for the current address after a restart. External-network verification is still required.
 
 ## Verify the assignment
 
@@ -96,6 +96,12 @@ The current tunnel URL checked from the host on 18 December 2026 was [https://di
 5. Open the public tunnel URL in a browser on another network, such as mobile data.
 
 The recorded results are in [deployment evidence](docs/deployment-evidence.md) and the [short PDF report](output/pdf/planet-explorer-report.pdf).
+
+If the tunnel URL changes, refresh the report after verifying the new link. This requires Python and `reportlab`.
+
+```powershell
+python tools/generate_report.py --public-url "https://your-tunnel.trycloudflare.com"
+```
 
 ## Limitations and cleanup
 
